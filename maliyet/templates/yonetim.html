@@ -1,0 +1,25 @@
+{% extends "taban.html" %}
+{% block baslik %}Yönetim{% endblock %}
+{% block icerik %}
+<h1 style="margin-bottom:28px">Yönetim</h1>
+<div class="iki" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+  <section class="sayfa"><h2>Şirket</h2>
+    <form method="post" style="margin-top:14px"><label>Şirketin adı <input name="kurum" required value="{{ kurum }}"></label><button style="margin-top:12px">Kaydet</button></form></section>
+  <section class="sayfa"><h2>Belge okuma</h2>
+    <p style="margin:10px 0">{% if okuma == 'Claude' %}Belgeleri Claude okuyor, her düzeni tanır.{% else %}Şu an hazır kurallar okuyor: yalnızca örnekteki tablo düzenini tanır. Her firmanın kendi hakediş düzeni için Claude anahtarı gir.{% endif %}</p>
+    {% if ortamdan %}<p class="kucuk">Anahtar .env dosyasından geliyor.</p>{% else %}
+    <form method="post"><label>Claude API anahtarı{% if anahtar %}, kayıtlı olan {{ anahtar[-4:] }} ile bitiyor{% endif %} <input type="password" name="anahtar" autocomplete="off" placeholder="{{ 'Yenisini yaz ya da boş bırakıp kaydederek sil' if anahtar else 'sk-ant-…' }}"></label>
+      <p class="kucuk" style="margin-top:8px">Anahtar girilirse belgenin yazısı Anthropic'e gönderilir. Kimlik no, telefon, IBAN, e-posta ve plaka önce gizlenir; firma adları ve fiyatlar gizlenmez. Hesapları her zaman bu bilgisayar yapar.</p><button style="margin-top:12px">Kaydet</button></form>{% endif %}</section>
+  <section class="sayfa"><h2>Diğer programlara bağla</h2>
+    <p style="margin:10px 0">ERP, Power Automate ya da n8n gelen belgeyi buraya kendisi gönderebilir, onaylı hakedişleri buradan alabilir.</p>
+    {% if baglanti %}<p class="kucuk" style="overflow-wrap:anywhere">Belge gönder: POST {{ adres }}api/belgeler, alan adı dosya<br>Onaylıları al: GET {{ adres }}api/onayli<br>Başlık: Authorization: Bearer {{ baglanti }}</p>{% endif %}
+    <form method="post"><button name="baglanti" value="1" class="acik" style="margin-top:12px">{{ 'Bağlantı anahtarını yenile' if baglanti else 'Bağlantı anahtarı oluştur' }}</button></form></section>
+  <section class="sayfa"><h2>Kullanıcılar</h2>
+    <table class="tablo" style="margin:8px 0 16px">{% for k in kullanicilar %}<tr><td>{{ k.ad }}<br><span class="kucuk">{{ 'Yönetici' if k.rol == 'yonetici' else 'Çalışan' }}</span></td>
+      <td class="sayi">{% if k.id != kullanici.id %}<form method="post" action="{{ url_for('kullanici_kapat', kimlik=k.id) }}"><button class="acik">Hesabı kapat</button></form>{% endif %}</td></tr>{% endfor %}</table>
+    <form method="post" action="{{ url_for('kullanici_ekle') }}" class="alanlar"><label>Yeni kullanıcı adı <input name="ad" required autocomplete="off"></label>
+      <label>İlk parolası, en az {{ en_az_parola }} karakter <input type="password" name="parola" required minlength="{{ en_az_parola }}" autocomplete="new-password"></label>
+      <label>Yetkisi <select name="rol"><option value="calisan">Çalışan</option><option value="yonetici">Yönetici</option></select></label><button>Kullanıcı ekle</button></form></section>
+  <section class="sayfa"><h2>Yedek</h2><p style="margin:10px 0 14px">Bütün belgeler ve kararlar tek dosyada iner. Haftada bir indirip başka bir yerde sakla.</p><a class="dugme acik" href="{{ url_for('yedek') }}">Yedeği indir</a></section>
+</div>
+{% endblock %}

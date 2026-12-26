@@ -1,0 +1,8 @@
+flask>=3.0
+waitress>=3.0
+pydantic>=2.7
+pypdf>=5.0
+pypdfium2>=4.30
+pillow>=10.0
+openpyxl>=3.1
+anthropic>=1.0

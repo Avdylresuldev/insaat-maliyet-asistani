@@ -1,0 +1,10 @@
+{% extends "taban.html" %}
+{% block baslik %}Belgeler{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>Belgeler</h1><a class="dugme acik" href="{{ url_for('onayli_excel') }}">Onaylıları Excel indir</a></div>
+<div class="suzgec"><a href="{{ url_for('belgeler') }}"{% if not durum %} aria-current="page"{% endif %}>Hepsi</a>{% for d, ad in DURUM.items() %}<a href="{{ url_for('belgeler', durum=d) }}"{% if durum == d %} aria-current="page"{% endif %}>{{ ad }}</a>{% endfor %}</div>
+<div class="sayfa kaydir"><table class="tablo"><tr><th>Belge</th><th>Firma</th><th>Tarih</th><th class="sayi">Tutar, KDV hariç</th><th class="sayi">Fazla istenen</th><th>Durum</th></tr>
+  {% for x in belgeler %}<tr><td><a href="{{ url_for('belge', kimlik=x.id) }}">{{ TUR[x.tur] }} {{ x.no or x.ad }}</a></td><td>{{ x.firma or 'okunamadı' }}</td><td>{{ x.tarih | tarih }}</td><td class="sayi">{{ x.b.tutar | tl }}</td><td class="sayi{{ ' hata-yazi' if x.fazla }}">{{ x.fazla | tl if x.fazla }}</td>
+    <td>{% if x.sorunlar %}<span class="durum sorun">{{ METIN[x.sorunlar[0].kod][0] }}</span>{% else %}<span class="durum{{ ' onayli' if x.durum == 'onayli' }}">{{ DURUM[x.durum] }}</span>{% endif %}</td></tr>
+  {% else %}<tr><td>Burada belge yok.</td></tr>{% endfor %}</table></div>
+{% endblock %}

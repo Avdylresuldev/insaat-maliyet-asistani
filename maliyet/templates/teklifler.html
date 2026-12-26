@@ -1,0 +1,12 @@
+{% extends "taban.html" %}
+{% block baslik %}Teklifler{% endblock %}
+{% block icerik %}
+<h1 style="margin-bottom:24px">Teklifler</h1>
+{% for konu, t in teklifler.items() %}<div class="sayfa kaydir"><div class="bas"><h2>{{ konu }}</h2><span class="kucuk">Bütün fiyatlar KDV hariç birim fiyattır.</span></div>
+  <table class="tablo teklif"><thead><tr><th>İş</th>{% for x in t.belgeler %}<th class="sayi">{{ x.firma }}{% if x.b.kdv_dahil %}<br><span class="kucuk">KDV'li yazmış, çıkarıldı</span>{% endif %}</th>{% endfor %}</tr></thead>
+  {% for r in t.satirlar %}<tr><td>{{ r.satir.tanim }}<br><span class="kucuk">{{ r.satir.miktar | s }} {{ r.satir.birim }}</span></td>{% for f in r.fiyatlar %}<td class="sayi{{ ' bos' if f is none else ' iyi' if f == r.en_iyi }}">{{ 'yazmamış' if f is none else (f | s) ~ ' TL' }}</td>{% endfor %}</tr>{% endfor %}
+  <tr class="toplam"><td>Toplam</td>{% for x in t.belgeler %}<td class="sayi">{{ t.toplam[loop.index0] | tl }}{% if t.eksik[loop.index0] %}<br><span class="hata-yazi" style="font-size:14px">eksik iş var</span>{% elif t.oneri == loop.index0 %}<br><span class="durum onayli">eksiksiz olanların en ucuzu</span>{% endif %}</td>{% endfor %}</tr>
+  <tr><td></td>{% for x in t.belgeler %}<td class="sayi">{% if kullanici.rol == 'yonetici' and not t.eksik[loop.index0] %}<form method="post"><input type="hidden" name="konu" value="{{ konu }}"><button name="id" value="{{ x.id }}"{% if t.oneri != loop.index0 %} class="acik"{% endif %}>Bunu seç</button></form>{% else %}<a href="{{ url_for('belge', kimlik=x.id) }}">Teklifi aç</a>{% endif %}</td>{% endfor %}</tr></table></div>
+{% else %}<p class="sayfa">Karşılaştırılacak teklif yok. Aynı konulu teklif PDF'lerini ana sayfadaki kutuya bırak.</p>{% endfor %}
+{% if teklifler %}<p class="kucuk">En ucuz teklif her zaman en iyisi değildir: teslim süresi, garanti ve referans bu tabloda yok.</p>{% endif %}
+{% endblock %}

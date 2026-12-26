@@ -1,0 +1,36 @@
+{% macro kalem(x, y, en, boy) %}<svg class="kalem" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="left:{{ x }}%;top:{{ y }}%;width:{{ en }}%;height:{{ boy }}%"><path d="M14 20C36 1 82 0 95 32c9 36-24 65-56 66C9 98-6 66 5 36 14 13 47 3 80 11"/></svg>{% endmacro %}
+
+{# Belgenin yalnızca hatalı satırını gösterir, altına sözleşmedeki değeri yazar. #}
+{% macro kesit(x, sorun) %}
+{% set y = x.yerler.get(sorun.alan) %}
+<div><a class="kesit" href="{{ url_for('belge', kimlik=x.id) }}"><span class="ust"><b>{{ TUR[x.tur] }} {{ x.no }}</b><span>{{ x.firma }}</span></span>
+  {% if y %}{% set satirda = ':' in sorun.alan %}{% set rw = 0.9 if satirda else 0.5 %}{% set rh = 0.055 if satirda else 0.045 %}
+  {% set x0 = 0.05 if satirda else [0, [1 - rw, y.x + y.en / 2 - rw / 2] | min] | max %}{% set y0 = y.y + y.boy / 2 - rh / 2 %}
+  <span class="pencere" style="aspect-ratio:{{ rw / (rh * y.oran) }}"><img src="{{ url_for('sayfa', kimlik=x.id, sayfa=y.sayfa) }}" alt="{{ sorun.mesaj }}" style="width:{{ 100 / rw }}%;left:{{ -100 * x0 / rw }}%;top:{{ -100 * y0 / rh }}%">
+    {{ kalem(100 * (y.x - x0 - 0.012) / rw, 100 * (y.y - y0 - 0.008) / rh, 100 * (y.en + 0.024) / rw, 100 * (y.boy + 0.016) / rh) }}</span>
+  {% else %}<span class="ust" style="border:0">{{ sorun.mesaj }}</span>{% endif %}</a>
+  {% if sorun.kod == 'tekrar' %}<div class="sozlesme-kesit"><span>İlk onaylanan belge</span><a href="{{ url_for('belge', kimlik=sorun.dogru | int) }}">Aç ve karşılaştır</a></div>
+  {% elif sorun.dogru %}<div class="sozlesme-kesit"><span>{{ {'fiyat': 'Sözleşmedeki fiyat', 'miktar': 'Sözleşmedeki miktar'}.get(sorun.kod, 'Doğru hesap') }}</span><b>{{ sorun.dogru }}{{ ' TL' if sorun.kod != 'miktar' }}</b></div>
+  {% elif sorun.kod == 'yok' %}<div class="sozlesme-kesit"><span>Sözleşmede</span><b style="color:var(--kalem)">böyle bir iş yok</b></div>{% endif %}</div>
+{% endmacro %}
+
+{% macro mesaj(i) %}
+<details class="mesaj"><summary>Hazır mesajı gör, alıcı: {{ i.kime }}</summary><pre>{{ i.mesaj }}</pre>
+  <div class="dugmeler"><button type="button" data-kopyala>Mesajı kopyala</button><a class="dugme acik" href="{{ i.mailto }}">E-postada aç</a></div></details>
+{% endmacro %}
+
+{% macro is(i, acik=false, sayfada=false) %}
+<details class="is"{% if acik %} open{% endif %}>
+  <summary{% if sayfada %} class="konusuz"{% endif %}>{% if not sayfada %}<span class="konu">{{ i.konu }}</span>{% endif %}<span class="baslik">{{ i.baslik }}</span><span class="yap">{{ i.yap }}</span></summary>
+  <div class="ic{{ ' tek' if not i.belge }}"><p class="neden">{{ i.neden }}</p>
+    {% if i.belge %}<div>{% for s in i.belge.sorunlar[:3] if s.alan %}<div style="margin-bottom:14px">{{ kesit(i.belge, s) }}</div>{% endfor %}</div>{% endif %}
+    {% if i.posta %}<p class="eposta">{{ i.posta.metin }}</p>{% endif %}
+    <div><h3>Ne yapmalı?</h3><ol class="adimlar">{% for a in i.adimlar %}<li>{{ a }}</li>{% endfor %}</ol>
+      <div class="dugmeler">{% if i.git and not sayfada %}<a class="dugme" href="{{ url_for(i.git[0], **i.git[1]) }}">{{ i.git[2] }}</a>{% endif %}
+        {% if i.belge and i.sorun.kod == 'tekrar' %}<form method="post" action="{{ url_for('belge', kimlik=i.belge.id) }}"><input type="hidden" name="neden" value="Aynı hakediş ikinci kez geldi"><input type="hidden" name="don" value="1"><button name="karar" value="reddet"{% if not sayfada %} class="acik"{% endif %}>Reddet</button></form>{% endif %}
+        {% if i.posta %}<form method="post" action="{{ url_for('posta_bitti', kimlik=i.posta.id) }}"><button class="acik">Cevaplandı, kapat</button></form>{% endif %}</div>
+      {% for x in i.onaylanacak %}<div class="satir-karar"><span><a href="{{ url_for('belge', kimlik=x.id) }}">{{ TUR[x.tur] }} {{ x.no }}</a>, {{ x.firma }}, {{ x.b.tutar | tl }}</span><form method="post" action="{{ url_for('belge', kimlik=x.id) }}"><input type="hidden" name="don" value="1"><button name="karar" value="onayla" class="acik">Onayla</button></form></div>{% endfor %}</div>
+    {% if i.mesaj %}{{ mesaj(i) }}{% endif %}
+  </div>
+</details>
+{% endmacro %}

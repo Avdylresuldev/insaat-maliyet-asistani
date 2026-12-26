@@ -1,0 +1,17 @@
+{% extends "taban.html" %}
+{% import "_parca.html" as p with context %}
+{% block icerik %}
+<div class="acilis">
+  <div>{% if isler %}<h1>Bugün {{ isler | length }} iş var</h1><p>En önemlisi en üstte. {{ toplam }} belge, {{ sozlesme | length }} sözleşme kayıtlı.</p>
+    {% elif toplam %}<h1>Yapılacak iş yok</h1><p>Bütün belgeler karara bağlandı.</p>
+    {% elif sozlesme %}<h1>Şimdi hakedişi bırak</h1><p>Program sözleşmeyle karşılaştırır, fazla istenen parayı gösterir.</p>
+    {% else %}<h1>Önce sözleşmeni bırak</h1><p>Hakediş gelince fiyatı ve miktarı onunla karşılaştıracak.</p>{% endif %}</div>
+  <form class="yukle" action="{{ url_for('yukle') }}" method="post" enctype="multipart/form-data">
+    <label class="birak"><b>Belgeleri buraya bırak</b><span>Hakediş, fatura ve teklif PDF'i, e-posta dosyası (.eml), sözleşme Excel'i olur.</span>
+      <input type="file" name="dosya" accept=".pdf,.eml,.xlsx" multiple required><button class="js-yok">Yükle</button></label></form>
+</div>
+{% if r.fazla %}<div class="levha"><b>{{ r.fazla | tl }}</b><p>Bekleyen belgelerde sözleşmeden fazla istenen para, KDV hariç.</p></div>{% endif %}
+{% if ipucu %}<p class="ipucu">Dene: HK-103 için <a href="{{ url_for('ornek_duzeltilmis') }}">düzeltilmiş hakedişi indir</a>, sonra yukarıdaki kutuya bırak. Yukarıdaki rakam da düşer.</p>{% endif %}
+{% if not toplam and not sozlesme %}<div class="dugmeler"><a class="dugme" href="{{ url_for('sablon') }}">Boş sözleşme şablonunu indir</a><form action="{{ url_for('ornek') }}" method="post"><button class="acik">Örnek belgelerle dene</button></form></div>{% endif %}
+{% if isler %}<div class="isler">{% for i in isler %}{{ p.is(i, acik=loop.first) }}{% endfor %}</div>{% endif %}
+{% endblock %}

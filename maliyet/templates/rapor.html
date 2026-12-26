@@ -1,0 +1,13 @@
+{% extends "taban.html" %}
+{% block baslik %}Rapor{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>Maliyet raporu</h1><div class="dugmeler yazma"><a class="dugme acik" href="{{ url_for('onayli_excel') }}">Excel olarak indir</a></div></div>
+<dl class="rakamlar"><div><dt>Bütçe</dt><dd>{{ r.plan | tl }}</dd><span>sözleşmelerin toplamı</span></div><div><dt>Onaylanan</dt><dd>{{ r.odenen | tl }}</dd><span>bütçenin %{{ (100 * r.odenen / r.plan) | round | int if r.plan else 0 }} kadarı</span></div>
+  <div><dt>Bekleyen</dt><dd>{{ r.bekleyen | tl }}</dd><span>{{ r.fazla | tl }} fazla istenmiş</span></div><div><dt>Önlenen fazla ödeme</dt><dd>{{ r.onlenen | tl }}</dd><span>düzeltilen ve reddedilen belgelerden</span></div></dl>
+<div class="iki"><div class="sayfa"><h2>Bütçe nerede?</h2><div class="butce">{% for g in r.gruplar %}{% set taban = [g.plan, g.odenen + g.bekleyen] | max %}<div><div class="ad">{{ g.ad }}<span>{{ (g.odenen + g.bekleyen) | tl }}{% if g.plan %} / {{ g.plan | tl }}{% endif %}</span></div>
+    <div class="yol">{% if taban %}<i class="odenen" style="width:{{ 100 * g.odenen / taban }}%"></i><i class="bekleyen" style="width:{{ 100 * g.bekleyen / taban }}%"></i>{% endif %}</div></div>{% endfor %}</div>
+    <p class="aciklama"><span><i style="background:var(--muhur)"></i>Onaylanan</span><span><i style="background:repeating-linear-gradient(-45deg,var(--muhur) 0 3px,#b9c3cd 3px 8px)"></i>Karar bekleyen</span></p></div>
+  <div><div class="sayfa"><h2>Aylara göre onaylanan</h2><div class="cubuklar">{% set en = r.aylar | map(attribute=1) | max if r.aylar else 1 %}{% for a, v in r.aylar %}<span>{{ a | ay }}</span><i style="width:{{ 100 * v / en if en else 0 }}%"></i><b>{{ v | tl }}</b>{% else %}<span>Henüz yok</span>{% endfor %}</div></div>
+  <div class="sayfa"><h2>Fazla isteyen firmalar</h2><div class="cubuklar kirmizi">{% for a, v in r.firmalar %}<span>{{ a }}</span><i style="width:{{ 100 * v / r.firmalar[0][1] }}%"></i><b>{{ v | tl }}</b>{% else %}<span>Yok</span>{% endfor %}</div></div></div></div>
+<p class="kucuk">Yazdırmak için Ctrl ve P tuşlarına bas, menü kâğıda çıkmaz.</p>
+{% endblock %}

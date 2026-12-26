@@ -1,0 +1,9 @@
+{% extends "taban.html" %}
+{% block baslik %}Sözleşmeler{% endblock %}
+{% block icerik %}
+<div class="bas"><h1>Sözleşmeler</h1><a class="dugme acik" href="{{ url_for('sablon') }}">Boş şablonu indir</a></div>
+{% for z in sozlesmeler %}<div class="sayfa kaydir"><div class="bas"><h2>{{ z.no }}, {{ z.firma }}</h2><span>{{ z.odenen | tl }} / {{ z.tutar | tl }}</span></div>
+  <table class="tablo"><tr><th>Poz</th><th>İş</th><th class="sayi">Birim fiyat</th><th class="sayi">Yapılan</th><th class="sayi">Sözleşme</th><th class="sayi">Kalan</th></tr>
+  {% for i, y in z.isler %}<tr><td>{{ i.poz }}</td><td>{{ i.tanim }}</td><td class="sayi">{{ i.fiyat | s }} TL</td><td class="sayi">{{ y | s }}</td><td class="sayi">{{ i.miktar | s }} {{ i.birim }}</td><td class="sayi">{{ (i.miktar - y) | s }}</td></tr>{% endfor %}</table></div>
+{% else %}<p class="sayfa">Sözleşme yok. Şablonu doldurup ana sayfadaki kutuya bırak.</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "taban.html" %}
+{% import "_parca.html" as p with context %}
+{% block baslik %}{{ x.no }}{% endblock %}
+{% block icerik %}
+<div class="bas"><h1 style="max-width:none">{{ TUR[x.tur] }} {{ x.no }}</h1><span class="durum{{ ' onayli' if x.durum == 'onayli' else ' sorun' if x.sorunlar or x.durum == 'red' }}">{{ DURUM[x.durum] }}{% if x.karar %}, {{ x.karar }}{% endif %}</span></div>
+{% if x.fazla %}<div class="levha"><b>{{ x.fazla | tl }}</b><p>Bu belgede fazla istenen para, KDV hariç. Ödenmesi gereken: {{ (b.tutar - x.fazla) | tl }}.</p></div>{% endif %}
+{% if isler %}<div class="isler" style="margin-bottom:20px">{% for i in isler %}{{ p.is(i, acik=true, sayfada=true) }}{% endfor %}</div>{% endif %}
+<div class="iki"><div>{% for n in range(sayfalar) %}<div class="yaprak"><img src="{{ url_for('sayfa', kimlik=x.id, sayfa=n) }}" alt="{{ x.no }}, sayfa {{ n + 1 }}">
+  {% for s in x.sorunlar if x.yerler.get(s.alan) and x.yerler[s.alan].sayfa == n %}{% set y = x.yerler[s.alan] %}{{ p.kalem(100 * y.x - 1.2, 100 * y.y - 0.7, 100 * y.en + 2.4, 100 * y.boy + 1.4) }}{% endfor %}</div>{% endfor %}
+  <p class="kucuk"><a href="{{ url_for('pdf', kimlik=x.id) }}">PDF'in kendisini aç</a></p></div>
+  <div>
+  {% if x.durum == 'bekliyor' and x.tur != 'teklif' %}<form method="post" class="sayfa"><h2>Kararın</h2>
+    <label style="margin:12px 0">{{ 'Neden? Sorunlu belge nedeniyle birlikte onaylanır.' if x.sorunlar else 'Not, istersen' }} <input name="neden"></label>
+    <div class="dugmeler">{% if not x.sorunlar or (kullanici.rol == 'yonetici' and x.sorunlar[0].kod not in ('okunamadi', 'sozlesme', 'tekrar')) %}<button name="karar" value="onayla"{% if x.sorunlar %} class="acik"{% endif %}>Onayla</button>{% endif %}<button name="karar" value="reddet" class="acik">Reddet</button></div></form>{% endif %}
+  {% if sozlesme %}<div class="sayfa"><h2>{{ x.sozlesme }} sözleşmesi</h2>{% for s in b.satirlar %}{% set k = sozlesme.get(s.poz) %}<dl class="bilgi" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--cizgi)"><dt>{{ s.poz }}</dt><dd>{{ s.tanim }}</dd>
+    {% if k %}<dt>Fiyat</dt><dd{% if s.fiyat and s.fiyat > k.fiyat %} class="hata-yazi"{% endif %}>{{ s.fiyat | s }} TL, sözleşmede {{ k.fiyat | s }}</dd><dt>Toplam iş</dt><dd{% if s.miktar and onceki.get(s.poz, 0) + s.miktar > k.miktar %} class="hata-yazi"{% endif %}>{{ (onceki.get(s.poz, 0) + (s.miktar or 0)) | s }} / {{ k.miktar | s }} {{ k.birim }}</dd>{% else %}<dt></dt><dd class="hata-yazi">Sözleşmede yok</dd>{% endif %}</dl>{% endfor %}</div>{% endif %}
+  <div class="sayfa"><h2>Geçmiş</h2><ul class="kucuk" style="margin-top:10px">{% for g in gecmis %}<li>{{ g.zaman }}, {{ g.kim }}: {{ g.olay }}</li>{% endfor %}</ul></div></div></div>
+{% endblock %}
