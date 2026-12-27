@@ -1,6 +1,6 @@
 # Maliyet Asistanı
 
-https://github.com/user-attachments/assets/22aae8bd-d293-41ec-a633-cd14bc379bd4
+https://github.com/user-attachments/assets/13f0186f-5574-404d-8d59-dfab91390e43
 
 Bir buçuk dakikalık Türkçe tanıtım. **Video sessiz başlar, sesi hoparlör simgesinden aç.** Konuşan ses bilgisayarla üretildi, videodaki firmalar, kişiler ve kayıtlar uydurma. Video açılmazsa [buradan indir](https://github.com/Avdylresuldev/insaat-maliyet-asistani/raw/main/docs/tanitim.mp4).
 
