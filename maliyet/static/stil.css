@@ -101,9 +101,10 @@ textarea { min-height:110px; font-size:15px; }
 .dar { max-width:460px; margin:40px auto; background:var(--kagit); padding:32px; } .dar form { display:grid; gap:16px; margin-top:20px; } .dar h1 { font-size:34px; }
 .tamam { margin-top:28px; color:var(--onay); font-weight:600; } .tamam a { color:inherit; }
 
+@media (max-width:1000px) { .cubuk { gap:0 18px; } .cubuk .ad,.cubuk .sag { padding:14px 0; } .cubuk nav { order:3; width:100%; } .cubuk nav a { padding:12px 16px; } }
 @media (max-width:860px) {
   h1 { font-size:34px; } .acilis,.iki,.ic,.form { grid-template-columns:minmax(0,1fr); gap:20px; } main { padding:24px 16px 60px; }
-  .cubuk { gap:0 18px; padding:8px 16px; } .cubuk nav { order:3; width:100%; } .cubuk nav a { padding:10px 14px; }
+  .cubuk { padding:0 16px; } .cubuk .ad,.cubuk .sag { padding:12px 0; } .cubuk nav { flex-wrap:wrap; } .cubuk nav a { padding:10px 14px; }
   .is > summary,.is > summary.konusuz { grid-template-columns:minmax(0,1fr) 20px; padding:14px 16px; } .is .konu,.is .baslik,.is .yap { grid-column:1; } .is > summary::after { grid-row:1; grid-column:2; } .ic { padding:0 16px 20px; }
   .rakamlar { grid-template-columns:1fr 1fr; } .rakamlar div { padding:14px 16px; } .rakamlar dd { font-size:22px; } .levha { padding:16px; } .levha b { font-size:36px; } .satir-karar { flex-wrap:wrap; }
   .kaydir { overflow-x:auto; } .kaydir table { min-width:680px; } .is-yeri { width:auto; }

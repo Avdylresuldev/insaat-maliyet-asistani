@@ -1,5 +1,9 @@
 # Maliyet Asistanı
 
+https://github.com/user-attachments/assets/22aae8bd-d293-41ec-a633-cd14bc379bd4
+
+Bir buçuk dakikalık Türkçe tanıtım. **Video sessiz başlar, sesi hoparlör simgesinden aç.** Konuşan ses bilgisayarla üretildi, videodaki firmalar, kişiler ve kayıtlar uydurma. Video açılmazsa [buradan indir](https://github.com/Avdylresuldev/insaat-maliyet-asistani/raw/main/docs/tanitim.mp4).
+
 İnşaat şirketine gelen hakediş, fatura ve teklifi okur, sözleşmeyle karşılaştırır. **Fazla istenen parayı kuruşuna kadar bulur, belgenin üstünde kırmızıyla gösterir, firmaya ne yazılacağını hazırlar.** Teklifleri yan yana dizer, bütçenin nerede olduğunu raporlar.
 
 *Reads progress claims, invoices, offers and e-mails for a construction company, checks every line against the contract, circles the mistake on the PDF, works out how much was overcharged and drafts the reply. Runs on your own computer.*
